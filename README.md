@@ -3,6 +3,7 @@
 Convert numbers to Persian (Farsi) numbers and words. This package provides utilities to convert numbers into Persian digits, words, and ordinal words.
 
 [![npm version](https://badge.fury.io/js/num2fa.svg)](https://badge.fury.io/js/num2fa)
+[![npm downloads](https://img.shields.io/npm/dm/num2fa.svg)](https://www.npmjs.com/package/num2fa)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
 ## Features
