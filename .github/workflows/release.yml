@@ -5,35 +5,32 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write # create GitHub release
+  id-token: write # npm trusted publishing (OIDC)
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '24.x' # npm >= 11.5.1 is required for trusted publishing
           registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Check tag matches package version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
 
-      - name: Run tests
-        run: npm test
+      - run: npm ci
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
-        with:
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish to NPM
+      # prepublishOnly runs build, tests and lint
+      - name: Publish to npm
         run: npm publish
+
+      - name: Create GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
