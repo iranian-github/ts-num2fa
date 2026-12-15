@@ -17,20 +17,28 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.x' # npm >= 11.5.1 is required for trusted publishing
+          node-version: '24.x'
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
       - name: Check tag matches package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
 
+      - name: Install npm 12 (needs `npm stage`)
+        run: npm install -g npm@12
+
       - run: npm ci
 
-      # prepublishOnly runs build, tests and lint
-      - name: Publish to npm
-        run: npm publish
+      - name: Build, test, lint
+        run: npm run prepublishOnly
 
-      - name: Create GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes
+      # Staged publishing: a maintainer approves on npm with 2FA
+      # (`npm stage approve <id>` or the package page) before it goes public.
+      - name: Stage package on npm
+        run: npm stage publish --ignore-scripts
+
+      # Draft: publish it on GitHub after approving the staged package on npm.
+      - name: Create draft GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --draft
         env:
           GH_TOKEN: ${{ github.token }}
